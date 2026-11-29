@@ -1,6 +1,6 @@
 # Flow matching from scratch: from 2D toys to crystals
 
-**Live demo:** [perovskite-flow.streamlit.app](https://perovskite-flow.streamlit.app) · generate perovskites for a target formation energy in your browser
+**Live demo:** [flow-matching-from-scratch.streamlit.app](https://flow-matching-from-scratch.streamlit.app) · generate perovskites for a target formation energy in your browser
 
 A six-chapter, small project that builds flow matching up from first principles and
 ends with **generating perovskite crystals with a chosen property**. Every chapter is one

@@ -1,0 +1,10 @@
+torch>=2.2
+numpy
+matplotlib
+pymatgen
+smact
+# optional
+chgnet       # chapters/ch6b_relax.py
+streamlit    # app/streamlit_app.py
+py3Dmol      # app/streamlit_app.py
+pandas       # app/streamlit_app.py
