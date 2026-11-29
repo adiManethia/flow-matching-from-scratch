@@ -74,23 +74,32 @@ def run(target: float, w: float, n: int, seed: int) -> pd.DataFrame:
 
 
 # ----------------------------------------------------------------------------- 3D view
-def view_html(frac: np.ndarray, a: float, z: list[int], width: int = 520, height: int = 460) -> str:
-    import py3Dmol
+MOL_JS = "https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js"   # pinned: 3Dmol 3.0 broke py3Dmol's loader
+
+
+def view_html(frac: np.ndarray, a: float, z: list[int], height: int = 460) -> str:
+    """Self-contained 3Dmol.js viewer (no py3Dmol): atoms with periodic copies plus the cube edges."""
+    import json
 
     pts, idx = with_images(frac)
-    xyz = "\n".join(f"{symbol(z[k])} {p[0] * a:.4f} {p[1] * a:.4f} {p[2] * a:.4f}" for p, k in zip(pts, idx))
-    v = py3Dmol.view(width=width, height=height)
-    v.addModel(f"{len(pts)}\n\n{xyz}", "xyz")
-    v.setStyle({"sphere": {"scale": 0.32, "colorscheme": "Jmol"}, "stick": {"radius": 0.08}})
+    xyz = f"{len(pts)}\n\n" + "\n".join(
+        f"{symbol(z[k])} {p[0] * a:.4f} {p[1] * a:.4f} {p[2] * a:.4f}" for p, k in zip(pts, idx))
     corners = [np.array(c) * a for c in np.ndindex(2, 2, 2)]
-    for c1 in corners:
-        for c2 in corners:
-            if np.isclose(np.abs(c1 - c2).sum(), a) and tuple(c1) < tuple(c2):
-                v.addLine({"start": dict(zip("xyz", c1.tolist())), "end": dict(zip("xyz", c2.tolist())),
-                           "color": "gray"})
-    v.zoomTo()
-    v.setBackgroundColor("white")
-    return v._make_html()
+    edges = [[c1.tolist(), c2.tolist()] for c1 in corners for c2 in corners
+             if np.isclose(np.abs(c1 - c2).sum(), a) and tuple(c1) < tuple(c2)]
+    return f"""
+<div id="viewer" style="width: 100%; height: {height}px; position: relative;"></div>
+<script src="{MOL_JS}"></script>
+<script>
+  const v = $3Dmol.createViewer(document.getElementById("viewer"), {{backgroundColor: "white"}});
+  v.addModel({json.dumps(xyz)}, "xyz");
+  v.setStyle({{}}, {{sphere: {{scale: 0.32}}, stick: {{radius: 0.08}}}});
+  for (const [s, e] of {json.dumps(edges)}) {{
+    v.addLine({{start: {{x: s[0], y: s[1], z: s[2]}}, end: {{x: e[0], y: e[1], z: e[2]}}, color: "gray"}});
+  }}
+  v.zoomTo();
+  v.render();
+</script>"""
 
 
 def cif(frac: np.ndarray, a: float, z: list[int]) -> str:
