@@ -1,5 +1,7 @@
 data/
-runs/
+runs/*
+!runs/ch5_generator.pt
+!runs/ch5_judge.pt
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
